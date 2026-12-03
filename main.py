@@ -5,7 +5,7 @@ import pandas as pd
 import re
 import textwrap
 import subprocess
-from datetime import datetime
+from datetime import datetime, timedelta
 from pandas import ExcelWriter
 import io
 import os
@@ -14,7 +14,6 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import tkinter as tk
 from tkinter import simpledialog
-from datetime import datetime
 import matplotlib.dates as mdates
 from pathlib import Path
 
@@ -339,6 +338,10 @@ if do_stock_calc == 'Y':
     print("\n" + "="*60)
     print("         STOCK GAIN CALCULATION DEBUG")
     print("="*60)
+    end_position_date = datetime.strptime(end, "%Y%m%d") - timedelta(days=1)
+    while end_position_date.weekday() >= 5:
+        end_position_date -= timedelta(days=1)
+    end_position_date = end_position_date.strftime("%Y%m%d")
 
     # --- Start Position ---
     cursor.execute("""
@@ -371,7 +374,7 @@ if do_stock_calc == 'Y':
           AND COMPANY_SYMBOL REGEXP ?
           AND UNDERLYING_COUNTRY = ?
           AND SECURITY_TYPE LIKE '%Stock%'
-    """, end, portfolio_filter, regex_pattern, underlying_country)
+    """, end_position_date, portfolio_filter, regex_pattern, underlying_country)
     row_end = cursor.fetchone()
     quantity_end = float(row_end.QUANTITY) if row_end else 0.0
     close_price_end = float(row_end.CLOSE_PRICE) if row_end else 0.0
@@ -383,7 +386,7 @@ if do_stock_calc == 'Y':
 
     value_at_end = quantity_end * close_price_end
 
-    print(f"\n--- END POSITION ({end}) ---")
+    print(f"\n--- END POSITION ({end_position_date}) ---")
     print(f"  Quantity End       : {quantity_end:,.4f}")
     print(f"  Close Price End    : ${close_price_end:,.4f}")
     print(f"  Value at End       : ${value_at_end:,.2f}")

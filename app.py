@@ -4,6 +4,7 @@ from tkcalendar import DateEntry
 import subprocess
 import threading
 import os
+import sys
 from datetime import datetime
 
 # --- Backend Execution ---
@@ -24,9 +25,10 @@ def run_backend():
 
     def run():
         try:
+            script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "main.py")
             subprocess.run([
-                "python",
-                "main.py",       # chnage this string to the location of main.py
+                sys.executable,
+                script_path,
                 "--symbol", symbol,
                 "--country", country,
                 "--instrument", instrument_var.get().strip(),
@@ -35,7 +37,6 @@ def run_backend():
                 "--stock", stock_option,
                 "--portfolio", portfolio
             ], check=True)
-
 
             progress_bar.stop()
             progress_bar.grid_remove()
